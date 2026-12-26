@@ -51,7 +51,7 @@ The generated single header is at
 Include the header without the macro everywhere else. You can also regenerate it
 with `python3 scripts/amalgamate.py`. GitHub Actions checks that the committed
 header matches the sources, publishes it as a workflow artifact, and attaches it
-as `umacro.h` to GitHub Releases; each push to `main` creates a pre-release named
+as `umacro.h` to GitHub Releases; each push to `main` creates a pre-release tagged
 `main-<sha>` with the header attached once all cross-platform checks pass. On
 Linux/FreeBSD, define `UMACRO_USE_X11` in the implementation translation unit
 and link X11/XTEST to enable the X11 backend. Define `UMACRO_USE_LIBEI` and link
@@ -60,13 +60,14 @@ by hand, link `-lm` on Linux/FreeBSD; macOS also needs the CoreFoundation,
 CoreGraphics, and ApplicationServices frameworks. The CMake target handles these
 platform link dependencies for you.
 
-On Linux and FreeBSD, the build prefers X11/XTEST when it's available and the
-session isn't Wayland. Install the X11 development files including XTEST to
-enable the X11 backend. Wayland sessions use libei through XDG Desktop Portal
-RemoteDesktop when `libei-1.0` and `liboeffis-1.0` are detected; that needs a
-portal session and user authorization, and `LIBEI_SOCKET` can be used for direct
-EIS testing. What mouse and keyboard features actually work depends on the
-compositor, and libei sender mode can't read real key state.
+On Linux and FreeBSD, CMake enables the X11 backend when X11/XTEST is available;
+at runtime, a non-Wayland session with `DISPLAY` set picks X11 first. Install
+the X11 development files including XTEST to enable it. Wayland sessions use
+libei through XDG Desktop Portal RemoteDesktop when `libei-1.0` and
+`liboeffis-1.0` are detected; that needs a portal session and user
+authorization, and `LIBEI_SOCKET` can be used for direct EIS testing. What mouse
+and keyboard features actually work depends on the compositor, and libei sender
+mode can't read real key state.
 
 ## Notes
 

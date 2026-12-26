@@ -1,7 +1,7 @@
 # libunimacro
 
 `libunimacro` 是一个使用 C99 编写的 computer-use 库，目标平台为
-Windows、Linux（X11 和 Wayland）、macOS 与 BSDs。它提供鼠标移动、
+Windows、Linux（X11 和 Wayland）、macOS 与 FreeBSD。它提供鼠标移动、
 按键和滚轮控制，以及对当前按键状态的非阻塞轮询。
 
 [English](../README.md)
@@ -43,14 +43,19 @@ target_link_libraries(my_app PRIVATE umacro::umacro)
 `#define UMACRO_IMPLEMENTATION` 以包含函数实现（全部代码必须有且仅有一个实现）
 
 
-GitHub Actions 会自动发版单头库，你也可以通过 `python3 scripts/amalgamate.py` 生成。
-Linux/FreeBSD 在使用单头文件定义 `UMACRO_USE_X11` 并链接X11/XTEST 就可以启用 X11 后端；
-定义 `UMACRO_USE_LIBEI` 并链接 `libei-1.0`/`liboeffis-1.0` 就可以启用 Wayland libei 后端。手动编译时，Linux/FreeBSD 需要链接`-lm`；
-macOS 需要 CoreFoundation、CoreGraphics 和 ApplicationServicesFramework。
+GitHub Actions 会检查提交的单头文件是否与源码一致，把它作为 workflow artifact 发布，并在
+GitHub Release 上附带 `umacro.h`；每次推送到 `main` 都会在所有跨平台检查通过后创建一个 tag 为
+`main-<sha>` 的预发布版本并附上该文件。你也可以通过 `python3 scripts/amalgamate.py` 自行生成。
+Linux/FreeBSD 使用单头文件时，定义 `UMACRO_USE_X11` 并链接 X11/XTEST 即可启用 X11 后端；
+定义 `UMACRO_USE_LIBEI` 并链接 `libei-1.0`/`liboeffis-1.0` 即可启用 Wayland libei 后端。手动编译时，
+Linux/FreeBSD 需要链接 `-lm`；macOS 需要 CoreFoundation、CoreGraphics 和 ApplicationServices framework。
 CMake target 会自动传递平台所需的链接依赖。
 
-Linux 和 FreeBSD 上，编译产物默认X11。
-Wayland 会话在检测到 `libei-1.0` 和 `liboeffis-1.0` 时通过 XDG Desktop Portal RemoteDesktop 使用 libei。该方式需要建立 portal 会话并获得用户授权；`LIBEI_SOCKET` 可用于直接 EIS 测试。实际鼠标和键盘能力取决于合成器，libei sender 模式不能查询真实按键状态。
+Linux 和 FreeBSD 上，CMake 在检测到 X11/XTEST 时启用 X11 后端；运行时非 Wayland 且设置了
+`DISPLAY` 的会话会优先走 X11。要启用 X11 后端，请安装包含 XTEST 的 X11 开发文件。
+Wayland 会话在检测到 `libei-1.0` 和 `liboeffis-1.0` 时通过 XDG Desktop Portal RemoteDesktop 使用 libei。
+该方式需要 portal 会话和用户授权；`LIBEI_SOCKET` 可用于直接 EIS 测试。实际鼠标和键盘能力取决于
+合成器，libei sender 模式不能查询真实按键状态。
 
 ## 注意事项
 

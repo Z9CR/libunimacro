@@ -35,7 +35,7 @@
 | 值 | 含义 |
 | --- | --- |
 | `UMACRO_STATUS_OK` | 操作成功。 |
-| `UMACRO_STATUS_ERROR` | 后端或操作系统操作失败，比如连不上显示服务器、打不开输入设备、发送输入失败等。 |
+| `UMACRO_STATUS_ERROR` | 后端或操作系统操作失败，比如连不上显示服务器、发送输入失败等。 |
 | `UMACRO_STATUS_NOT_INITIALIZED` | 还没成功调用 `umacro_init()`，或者已经调用了 `umacro_shutdown()`。 |
 | `UMACRO_STATUS_INVALID_ARGUMENT` | 参数不合法，比如空指针、无效的按钮、方向或按键，或者角度/滚轮量不是有限数。 |
 | `UMACRO_STATUS_NOT_SUPPORTED` | 当前后端无法查询这个按键，或者不支持该操作。 |
@@ -132,8 +132,8 @@
 初始化当前平台的鼠标和键盘后端。
 
 - 成功：返回 `UMACRO_STATUS_OK`，之后可以调用鼠标和键盘函数。
-- 失败：返回后端的错误。失败时库仍处于未初始化状态，解决权限或会话问题后
-  可以再试一次。
+- 失败：返回后端的错误。失败时库仍处于未初始化状态；Linux/FreeBSD 上没有可用
+  后端时返回 `UMACRO_STATUS_NOT_SUPPORTED`。解决权限或会话问题后可以再试一次。
 - macOS：如果进程还没有辅助功能权限，初始化时会触发系统的授权提示；
   用户授权后一般要重启应用再初始化。
 

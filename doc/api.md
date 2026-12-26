@@ -40,7 +40,7 @@ Every public function except `umacro_shutdown()` returns `umacro_status`:
 | Value | Meaning |
 | --- | --- |
 | `UMACRO_STATUS_OK` | The operation succeeded. |
-| `UMACRO_STATUS_ERROR` | A backend or OS operation failed, for example couldn't connect to the display server, open an input device, or send input. |
+| `UMACRO_STATUS_ERROR` | A backend or OS operation failed, for example couldn't connect to the display server or send input. |
 | `UMACRO_STATUS_NOT_INITIALIZED` | `umacro_init()` hasn't succeeded, or `umacro_shutdown()` has been called. |
 | `UMACRO_STATUS_INVALID_ARGUMENT` | An argument is invalid, such as a null pointer, a bad button, direction, or key, or a non-finite angle or wheel amount. |
 | `UMACRO_STATUS_NOT_SUPPORTED` | The active backend can't query the requested key or doesn't support the operation. |
@@ -151,7 +151,8 @@ Initializes the current platform's mouse and keyboard backends.
 - On success, returns `UMACRO_STATUS_OK`; mouse and keyboard functions can then
   be used.
 - On failure, returns a backend error and leaves the library uninitialized.
-  Retry after resolving the permission or session issue.
+  On Linux/FreeBSD it returns `UMACRO_STATUS_NOT_SUPPORTED` when no backend is
+  available. Retry after resolving the permission or session issue.
 - On macOS, if Accessibility permission hasn't been granted, initialization
   triggers the system's permission prompt. After granting access, the app
   usually needs to be restarted before initializing again.
