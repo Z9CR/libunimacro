@@ -1,19 +1,19 @@
-#ifndef UNICOMUSE_INTERNAL_H
-#define UNICOMUSE_INTERNAL_H
+#ifndef UMACRO_INTERNAL_H
+#define UMACRO_INTERNAL_H
 
 #include <stdint.h>
-#include <unicomuse/key.h>
-#include <unicomuse/mouse.h>
+#include <umacro/key.h>
+#include <umacro/mouse.h>
 
-ucomuse_status ucomuse_platform_init(void);
-void ucomuse_platform_shutdown(void);
-ucomuse_status ucomuse_platform_get_position(int32_t *x, int32_t *y);
-ucomuse_status ucomuse_platform_move_to(int32_t x, int32_t y);
-ucomuse_status ucomuse_platform_move_by(int32_t dx, int32_t dy);
-ucomuse_status ucomuse_platform_button(ucomuse_mouse_button button, int down);
-ucomuse_status ucomuse_platform_wheel(int delta);
-ucomuse_status ucomuse_platform_key_pressed(ucomuse_key key, int *pressed);
-ucomuse_status ucomuse_platform_get_key(ucomuse_key *key);
-void ucomuse_platform_sleep(uint32_t milliseconds);
+umacro_status umacro_platform_init(void);
+void umacro_platform_shutdown(void);
+umacro_status umacro_platform_get_position(int32_t *x, int32_t *y);
+umacro_status umacro_platform_move_to(int32_t x, int32_t y);
+umacro_status umacro_platform_move_by(int32_t dx, int32_t dy);
+umacro_status umacro_platform_button(umacro_mouse_button button, int down);
+umacro_status umacro_platform_wheel(int delta);
+umacro_status umacro_platform_key_pressed(umacro_key key, int *pressed);
+umacro_status umacro_platform_get_key(umacro_key *key);
+void umacro_platform_sleep(uint32_t milliseconds);
 
 #endif

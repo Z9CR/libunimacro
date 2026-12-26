@@ -26,7 +26,7 @@ jobs:
       - name: Regenerate single header
         run: python scripts/amalgamate.py
       - name: Verify generated header is current
-        run: git diff --exit-code -- single_include/unicomuse.h
+        run: git diff --exit-code -- single_include/umacro.h
       - name: Configure
         run: cmake -S . -B build -DBUILD_TESTING=ON
       - name: Build library and single-header compile test
@@ -36,8 +36,8 @@ jobs:
       - name: Upload single-header artifact
         uses: actions/upload-artifact@v4
         with:
-          name: unicomuse-single-header-${{ matrix.os }}
-          path: single_include/unicomuse.h
+          name: umacro-single-header-${{ matrix.os }}
+          path: single_include/umacro.h
 
   attach-release-asset:
     if: github.event_name == 'release'
@@ -55,7 +55,7 @@ jobs:
       - name: Attach single header to release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" single_include/unicomuse.h --clobber
+        run: gh release upload "${GITHUB_REF_NAME}" single_include/umacro.h --clobber
 
   publish-main-prerelease:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -77,9 +77,9 @@ jobs:
           RELEASE_TITLE: Main build ${{ github.sha }}
         run: |
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" single_include/unicomuse.h --clobber
+            gh release upload "$TAG_NAME" single_include/umacro.h --clobber
           else
-            gh release create "$TAG_NAME" single_include/unicomuse.h \
+            gh release create "$TAG_NAME" single_include/umacro.h \
               --title "$RELEASE_TITLE" \
               --notes "Automated pre-release from main commit ${GITHUB_SHA}." \
               --prerelease \

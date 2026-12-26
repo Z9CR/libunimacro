@@ -1,5 +1,5 @@
-#define UCOMUSE_IMPLEMENTATION
-#include "unicomuse.h"
+#define UMACRO_IMPLEMENTATION
+#include "umacro.h"
 
 int main(void)
 {

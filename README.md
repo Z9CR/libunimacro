@@ -1,6 +1,6 @@
-# libunicomuse
+# libunimacro
 
-`libunicomuse` is a C99 computer-use library for Windows, Linux (X11 and
+`libunimacro` is a C99 computer-use library for Windows, Linux (X11 and
 Wayland), macOS, and FreeBSD. It provides mouse movement, buttons and wheel
 control, and polls whether keys are currently held in the active desktop
 session. Keyboard polling is non-blocking; it does not record key events or
@@ -19,51 +19,51 @@ cmake --install build
 ## Use from another CMake project
 
 You do not need to install the headers or library system-wide. Add
-`libunicomuse` to your project as a Git submodule or a vendored source
+`libunimacro` to your project as a Git submodule or a vendored source
 directory, then add it with CMake:
 
 ```cmake
 cmake_minimum_required(VERSION 3.16)
 project(my_app LANGUAGES C)
 
-add_subdirectory(external/libunicomuse)
+add_subdirectory(external/libunimacro)
 
 add_executable(my_app main.c)
-target_link_libraries(my_app PRIVATE unicomuse::unicomuse)
+target_link_libraries(my_app PRIVATE umacro::umacro)
 ```
 
-Replace `external/libunicomuse` with the path where you keep the library.
-The `unicomuse::unicomuse` target supplies the public include directory and
+Replace `external/libunimacro` with the path where you keep the library.
+The `umacro::umacro` target supplies the public include directory and
 platform link dependencies, so source files can include
-`<unicomuse/mouse.h>` and `<unicomuse/key.h>` directly. The consuming project
+`<umacro/mouse.h>` and `<umacro/key.h>` directly. The consuming project
 must enable the C language. This project adds its API test executable when
 `BUILD_TESTING` is enabled (the default); set `-DBUILD_TESTING=OFF` only if you
 intend to disable CTest-based tests for the entire CMake build.
 
-Call `ucomuse_init()` before using the API and `ucomuse_shutdown()` when
+Call `umacro_init()` before using the API and `umacro_shutdown()` when
 finished. See [`example/basic.c`](./example/basic.c) for a complete C usage
 example.
 
 ## Single-header use
 
 The generated amalgamated header is available at
-[`single_include/unicomuse.h`](./single_include/unicomuse.h). Include it in
-your project and define `UCOMUSE_IMPLEMENTATION` in exactly one C/C++
+[`single_include/umacro.h`](./single_include/umacro.h). Include it in
+your project and define `UMACRO_IMPLEMENTATION` in exactly one C/C++
 translation unit before including it:
 
 ```c
-#define UCOMUSE_IMPLEMENTATION
-#include "unicomuse.h"
+#define UMACRO_IMPLEMENTATION
+#include "umacro.h"
 ```
 
 In all other translation units, include the header without defining the macro.
 The header can also be generated from the source with
 `python3 scripts/amalgamate.py`; GitHub Actions checks that the committed
 header matches the implementation and publishes it as a workflow artifact and
-as `unicomuse.h` on GitHub Releases. Every push to `main` creates a pre-release
+as `umacro.h` on GitHub Releases. Every push to `main` creates a pre-release
 tagged with that commit's SHA and attaches the single header after all
 cross-platform checks pass. On Linux, the single-header build uses
-the native `/dev/uinput` backend by default; define `UCOMUSE_USE_X11` in the
+the native `/dev/uinput` backend by default; define `UMACRO_USE_X11` in the
 implementation translation unit and link X11/XTEST to enable the X11 backend.
 When compiling manually, link `-lm` on Linux/FreeBSD; macOS also requires the
 CoreFoundation, CoreGraphics, and ApplicationServices frameworks. The CMake
@@ -85,8 +85,8 @@ Windows uses the system input APIs.
 Build the runnable example by enabling it at configure time:
 
 ```sh
-cmake -S . -B build -DUCOMUSE_BUILD_EXAMPLES=ON
-cmake --build build --target unicomuse_example
+cmake -S . -B build -DUMACRO_BUILD_EXAMPLES=ON
+cmake --build build --target umacro_example
 ```
 
 The example moves and clicks the mouse when run. On macOS, initialization
@@ -100,9 +100,9 @@ application after granting access.
 See the detailed API documentation: [English](./doc/api.md) /
 [简体中文](./doc/api.zh-CN.md).
 
-Include `<unicomuse/mouse.h>` for mouse APIs and
-`<unicomuse/key.h>` for keyboard APIs. Call `ucomuse_init()` once before using
-the other functions. Call `ucomuse_shutdown()` when finished; it closes
+Include `<umacro/mouse.h>` for mouse APIs and
+`<umacro/key.h>` for keyboard APIs. Call `umacro_init()` once before using
+the other functions. Call `umacro_shutdown()` when finished; it closes
 library-owned OS handles. There are no caller-allocated objects or resources
 to free.
 
@@ -114,12 +114,12 @@ movement duration is in milliseconds.
 See [`example/basic.c`](./example/basic.c) for a runnable example of mouse
 control and keyboard-state queries.
 
-Every operation returns a `ucomuse_status`; check it to detect OS or permission
+Every operation returns a `umacro_status`; check it to detect OS or permission
 errors. Key polling is non-blocking and reports current key state, not key
-events. When multiple keys are held, `ucomuse_key_get_pressed()` returns one
+events. When multiple keys are held, `umacro_key_get_pressed()` returns one
 key in backend-defined scan order.
 The API uses process-wide backend state; callers should serialize concurrent
-operations and must not call `ucomuse_shutdown()` while another operation is
+operations and must not call `umacro_shutdown()` while another operation is
 running.
 
 ## Multi-device behavior
