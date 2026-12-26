@@ -18,6 +18,8 @@ IMPLEMENTATION_SOURCES = (
     ("macOS", ROOT / "src" / "platform_macos.c"),
     ("Linux", ROOT / "src" / "platform_linux.c"),
     ("FreeBSD", ROOT / "src" / "platform_freebsd.c"),
+    ("X11", ROOT / "src" / "platform_x11.c"),
+    ("libei", ROOT / "src" / "platform_wayland_ei.c"),
 )
 INTERNAL_HEADER = ROOT / "src" / "internal.h"
 LOCAL_INCLUDE = re.compile(
@@ -42,7 +44,12 @@ def internal_declarations() -> str:
     text = INTERNAL_HEADER.read_text(encoding="utf-8")
     lines = []
     for line in text.splitlines():
-        if line.startswith("#ifndef") or line.startswith("#define") or line == "#endif":
+        stripped = line.strip()
+        if (stripped.startswith("#ifndef") or
+            stripped.startswith("#ifdef") or
+            stripped.startswith("#if ") or
+            stripped.startswith("#define") or
+            stripped == "#endif"):
             continue
         if line.startswith("#include"):
             continue
@@ -99,9 +106,30 @@ def generate() -> str:
             "#if defined(UMACRO_USE_X11) && !defined(UMACRO_HAVE_X11)",
             "#define UMACRO_HAVE_X11 1",
             "#endif",
+            "#if defined(UMACRO_USE_LIBEI) && !defined(UMACRO_HAVE_LIBEI)",
+            "#define UMACRO_HAVE_LIBEI 1",
+            "#endif",
             implementation_contents(IMPLEMENTATION_SOURCES[3][1]),
+            "#if defined(UMACRO_HAVE_X11)",
+            implementation_contents(IMPLEMENTATION_SOURCES[5][1]),
+            "#endif",
+            "#if defined(UMACRO_HAVE_LIBEI)",
+            implementation_contents(IMPLEMENTATION_SOURCES[6][1]),
+            "#endif",
             "#elif defined(__FreeBSD__)",
+            "#if defined(UMACRO_USE_X11) && !defined(UMACRO_HAVE_X11)",
+            "#define UMACRO_HAVE_X11 1",
+            "#endif",
+            "#if defined(UMACRO_USE_LIBEI) && !defined(UMACRO_HAVE_LIBEI)",
+            "#define UMACRO_HAVE_LIBEI 1",
+            "#endif",
             implementation_contents(IMPLEMENTATION_SOURCES[4][1]),
+            "#if defined(UMACRO_HAVE_X11)",
+            implementation_contents(IMPLEMENTATION_SOURCES[5][1]),
+            "#endif",
+            "#if defined(UMACRO_HAVE_LIBEI)",
+            implementation_contents(IMPLEMENTATION_SOURCES[6][1]),
+            "#endif",
             "#else",
             '#error "libunimacro single-header: unsupported operating system"',
             "#endif",
